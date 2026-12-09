@@ -1,5 +1,5 @@
 const SERVER_CONFIG = {
-  googleSheetUrl: "https://script.google.com/macros/s/AKfycbxYW-JUaWwM6XgyG50EB67r9pJ5-jSr-_GuU7BDnFQMa4CN3CVdHCgatvJlhi3IupODlw/exec",
+  googleSheetUrl: "https://script.google.com/macros/s/AKfycbxX3GDldppWj8ISjxuHr6M_rmS83Za3XcA45AWP4knbbOYwjOdvcMvsrcNRfCsvz7hrPA/exec",
   defaultServerUrl: "",
   teacherPinDefault: "11223344"
 };
