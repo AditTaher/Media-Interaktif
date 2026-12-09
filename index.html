@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informatika VIII • Bab 8: Dampak Sosial Informatika</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="closeSidebar()"></div>
+
+  <div class="app-shell">
+    <!-- Sidebar Navigasi -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">🌐</div>
+        <div>
+          <h1>Informatika VIII</h1>
+          <span class="brand-sub">Bab 8 • Dampak Sosial</span>
+        </div>
+      </div>
+
+      <div class="player-card">
+        <div class="player-avatar-row">
+          <div class="avatar-badge" id="activeAvatarIcon" title="Avatar Kamu">🤖</div>
+          <div class="avatar-picker-wrap">
+            <div class="student-badge-name" id="sidebarStudentName">Belum Login</div>
+            <div class="student-badge-meta" id="sidebarStudentMeta">Isi Nama • Absen • Kelas</div>
+            <div class="avatar-dots" id="avatarPicker"></div>
+          </div>
+        </div>
+        <div class="player-top">
+          <span class="level-pill" id="levelBadge">Lv. 1 • Dasar</span>
+          <span class="xp-text" id="xpText">0 XP</span>
+        </div>
+        <div class="progress-track" title="Progres Lencana">
+          <div class="progress-fill" id="overallProgressBar" style="width: 0%"></div>
+        </div>
+        <div class="player-meta">
+          <span id="badgeCountText">0/8 Lencana</span>
+          <button class="link-mini" onclick="openEntryGate(true)">Ganti Siswa</button>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Navigasi Materi Bab 8">
+        <button class="nav-item active" data-tab="home">
+          <span class="nav-icon">🏠</span>
+          <span class="nav-label">Beranda</span>
+        </button>
+
+        <div class="nav-group-title">3 Klasifikasi Materi</div>
+        <button class="nav-item" data-tab="sosmed" id="nav-sosmed">
+          <span class="nav-icon">📱</span>
+          <span class="nav-label">A. Media Sosial</span>
+          <span class="nav-check" id="check-explorer"></span>
+        </button>
+        <button class="nav-item" data-tab="hoax" id="nav-hoax">
+          <span class="nav-icon">🔎</span>
+          <span class="nav-label">B. Kaji Kritis Info</span>
+          <span class="nav-check" id="check-detective"></span>
+        </button>
+        <button class="nav-item" data-tab="bullying" id="nav-bullying">
+          <span class="nav-icon">🛡️</span>
+          <span class="nav-label">C. Cyberbullying</span>
+          <span class="nav-check" id="check-ally"></span>
+        </button>
+
+        <div class="nav-group-title">Game &amp; Kuis</div>
+        <button class="nav-item" data-tab="game2d" id="nav-game2d">
+          <span class="nav-icon">🎮</span>
+          <span class="nav-label">Game </span>
+          <span class="nav-check" id="check-cyberguard"></span>
+        </button>
+        <button class="nav-item" data-tab="quiz" id="nav-quiz">
+          <span class="nav-icon">📝</span>
+          <span class="nav-label">Kuis &amp; Sertifikat</span>
+          <span class="nav-check" id="check-graduate"></span>
+        </button>
+
+        <button class="nav-item nav-admin-btn" id="nav-admin" onclick="openAdminAccess()">
+          <span class="nav-icon">⚙️</span>
+          <span class="nav-label">Panel Admin / Guru</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn-icon-text" id="soundToggle">
+          <span id="soundIcon">🔊</span> <span id="soundLabel">Suara</span>
+        </button>
+        <button class="btn-icon-text" id="themeToggle">
+          <span id="themeIcon">🌙</span> <span id="themeLabel">Gelap</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Header Mobile -->
+    <header class="mobile-header">
+      <button class="hamburger" id="menuToggle" aria-label="Menu">☰</button>
+      <div class="mobile-title" id="mobileStudentTitle">Informatika VIII • Bab 8</div>
+      <div class="mobile-xp" id="mobileXp">0 XP</div>
+    </header>
+
+    <!-- Konten Utama -->
+    <main class="main-content" id="mainContent">
+      <!-- TAB 0: BERANDA -->
+      <section class="tab-panel active" id="tab-home">
+        <div class="hero-banner">
+          <div class="hero-copy">
+            <span class="pill-tag">Informatika Kelas VIII • Bab 8</span>
+            <h2>Dampak Sosial Informatika</h2>
+            <p id="heroGreeting">Pelajari 3 topik inti, mainkan 4 Game 2D, dan kerjakan kuis per bagian.</p>
+            <div class="hero-actions">
+              <button class="btn btn-primary" onclick="switchTab('sosmed')">🚀 Mulai Bagian A</button>
+              <button class="btn btn-outline" onclick="switchTab('game2d')">🎮 Game </button>
+              <button class="btn btn-outline" onclick="openBadgesModal()">🏅 Lencana</button>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div class="radar-card">
+              <div class="radar-core" id="heroAvatarCore">🤖</div>
+              <div class="radar-label" id="heroStudentLabel">Progres Belajar</div>
+              <div class="radar-stat" id="heroSafetyStat">0% Selesai</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="teacher-notice" id="teacherNoticeBox" hidden></div>
+
+        <h3 class="section-heading">3 Klasifikasi Materi Bab 8</h3>
+        <div class="pillar-grid" id="missionGrid"></div>
+
+        <div class="summary-strip">
+          <div class="summary-box">
+            <h4>🎮 Akses Cepat Game 2D &amp; Kuis</h4>
+            <div class="quick-actions" style="margin-bottom:0.65rem">
+              <button class="btn btn-outline btn-sm" onclick="openGameMode('A')">1. Sortir Sosmed</button>
+              <button class="btn btn-outline btn-sm" onclick="openGameMode('B')">2. Cek Fakta Shooter</button>
+              <button class="btn btn-outline btn-sm" onclick="openGameMode('C')">3. Labirin Anti-Bullying</button>
+              <button class="btn btn-primary btn-sm" onclick="openGameMode('ALL')">4. Digital Runner</button>
+            </div>
+            <div class="quick-actions">
+              <button class="btn btn-outline btn-sm" onclick="openQuizMode('A')">📝 Kuis A</button>
+              <button class="btn btn-outline btn-sm" onclick="openQuizMode('B')">📝 Kuis B</button>
+              <button class="btn btn-outline btn-sm" onclick="openQuizMode('C')">📝 Kuis C</button>
+              <button class="btn btn-success btn-sm" onclick="openQuizMode('ALL')">📝 Evaluasi Akhir</button>
+            </div>
+          </div>
+          <div class="summary-box">
+            <h4>👤 Identitas &amp; Admin</h4>
+            <p class="muted" id="homeIdentitySummary">Silakan lengkapi Nama, Absen, dan Kelas.</p>
+            <div class="quick-actions">
+              <button class="btn btn-outline btn-sm" onclick="openEntryGate(true)">✏️ Ubah Data Siswa</button>
+              <button class="btn btn-outline btn-sm" onclick="openAdminAccess()">⚙️ Panel Admin</button>
+              <button class="btn btn-danger-outline btn-sm" id="resetProgressBtn">🔄 Reset</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAGIAN A: MEDIA SOSIAL -->
+      <section class="tab-panel" id="tab-sosmed">
+        <div class="panel-header panel-hero-a">
+          <div>
+            <span class="pill-tag">Bagian A • hlm. 245–247</span>
+            <h2>📱 A. Media Sosial</h2>
+          </div>
+          <div class="section-cta-bar">
+            <button class="btn btn-outline btn-sm" onclick="openGameMode('A')">🎮 Game A</button>
+            <button class="btn btn-primary btn-sm" onclick="openQuizMode('A')">📝 Kuis A</button>
+          </div>
+        </div>
+
+        <!-- A.1 Klasifikasi Media Sosial -->
+        <div class="card card-tint-a">
+          <div class="card-head">
+            <h3>🧩 1. Klasifikasi Media Sosial</h3>
+            <span class="hint" id="classifyScoreLabel">0 / 8</span>
+          </div>
+          <p class="muted">Pilih/seret kartu platform ke kotak kategori yang tepat.</p>
+          <div class="classifier-workspace">
+            <div class="platform-pool" id="platformPool"></div>
+            <div class="category-bins" id="categoryBins"></div>
+          </div>
+          <div class="feedback-banner" id="classifyFeedback" hidden></div>
+        </div>
+
+        <!-- Variasi Baru A: Simulasi Algoritma Beranda -->
+        <div class="card card-tint-b">
+          <div class="card-head">
+            <h3>🤖 2. Simulasi Algoritma Beranda (FYP)</h3>
+            <span class="hint">Pilih 2 konten yang sering kamu tonton</span>
+          </div>
+          <div class="algo-grid">
+            <div class="algo-choices" id="algoChoices"></div>
+            <div class="algo-feed-box" id="algoFeedBox">
+              <p class="muted">Klik minimal 1–2 minat di samping untuk melihat isi berandamu!</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline Evolusi -->
+        <div class="card">
+          <div class="card-head">
+            <h3>⏳ 3. Evolusi Media Sosial</h3>
+            <span class="hint">Geser slider atau klik era</span>
+          </div>
+          <div class="timeline-controls">
+            <input type="range" id="timelineRange" min="0" max="3" value="0" class="styled-range" />
+            <div class="timeline-dots" id="timelineDots"></div>
+          </div>
+          <div class="timeline-display" id="timelineDisplay"></div>
+        </div>
+
+        <!-- A.2 Dampak & Variasi Kalkulator Waktu Layar -->
+        <div class="arcade-grid">
+          <div class="card card-tint-c">
+            <div class="card-head">
+              <h3>⚖️ 4. Neraca Dampak Sosmed</h3>
+              <span class="hint">Pilih skenario</span>
+            </div>
+            <div class="impact-buttons" id="impactButtons" style="margin-bottom:0.85rem"></div>
+            <div class="impact-meter-box" id="impactMeterBox"></div>
+          </div>
+
+          <div class="card card-tint-a">
+            <div class="card-head">
+              <h3>⏱️ 5. Atur 24 Jam Sehatmu</h3>
+              <span class="hint" id="screenTimeTotal">Total: 24 jam</span>
+            </div>
+            <div class="screentime-sliders">
+              <div class="st-row">
+                <label>😴 Tidur: <strong id="stSleepVal">8</strong> jam</label>
+                <input type="range" id="stSleep" min="4" max="11" value="8" oninput="updateScreenTime()" />
+              </div>
+              <div class="st-row">
+                <label>📚 Sekolah &amp; Belajar: <strong id="stStudyVal">8</strong> jam</label>
+                <input type="range" id="stStudy" min="3" max="12" value="8" oninput="updateScreenTime()" />
+              </div>
+              <div class="st-row">
+                <label>📱 Medsos &amp; Game: <strong id="stSosmedVal">3</strong> jam</label>
+                <input type="range" id="stSosmed" min="0" max="10" value="3" oninput="updateScreenTime()" />
+              </div>
+              <div class="st-row">
+                <label>⚽ Olahraga &amp; Keluarga: <strong id="stLifeVal">5</strong> jam</label>
+                <input type="range" id="stLife" min="1" max="8" value="5" oninput="updateScreenTime()" />
+              </div>
+            </div>
+            <div class="feedback-banner info" id="screenTimeResult"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAGIAN B: MENGKAJI KRITIS INFORMASI -->
+      <section class="tab-panel" id="tab-hoax">
+        <div class="panel-header panel-hero-b">
+          <div>
+            <span class="pill-tag">Bagian B • hlm. 248–251</span>
+            <h2>🔎 B. Kaji Kritis Informasi</h2>
+          </div>
+          <div class="section-cta-bar">
+            <button class="btn btn-outline btn-sm" onclick="openGameMode('B')">🎮 Game B</button>
+            <button class="btn btn-primary btn-sm" onclick="openQuizMode('B')">📝 Kuis B</button>
+          </div>
+        </div>
+
+        <!-- B.1 - B.5 Langkah Kaji Kritis -->
+        <div class="card card-tint-b">
+          <div class="card-head">
+            <h3>🧭 5 Langkah Kaji Kritis (B.1–B.5)</h3>
+            <span class="hint">Klik tiap langkah</span>
+          </div>
+          <div class="steps-pills" id="criticalStepsPills"></div>
+          <div class="timeline-display" id="criticalStepDisplay"></div>
+        </div>
+
+        <!-- Lab Cek Fakta -->
+        <div class="card">
+          <div class="card-head">
+            <h3>🔬 Lab Cek Fakta (4 Kasus)</h3>
+            <div class="case-selector" id="hoaxCaseTabs"></div>
+          </div>
+          <div class="forensic-grid">
+            <div class="news-mockup-card">
+              <div class="mockup-bar">
+                <span class="mockup-url" id="mockupUrl">https://...</span>
+                <span class="mockup-badge">Contoh Postingan</span>
+              </div>
+              <div class="mockup-meta">
+                <strong id="mockupSource">Sumber</strong> • <span id="mockupDate">Tanggal</span>
+              </div>
+              <h3 class="mockup-title" id="mockupTitle">Judul</h3>
+              <div class="mockup-image-box" id="mockupImageBox">
+                <div class="img-placeholder-art">🖼️</div>
+                <p id="mockupImageCaption"></p>
+                <span class="scan-tag">Klik alat Cek Gambar (B.4) untuk memindai</span>
+              </div>
+              <p class="mockup-body" id="mockupBody"></p>
+            </div>
+
+            <div class="forensic-tools-card">
+              <h4>Alat Cek Fakta (B.1–B.5)</h4>
+              <p class="muted">Pakai minimal 2 alat → pilih Fakta atau Hoaks.</p>
+              <div class="tool-buttons">
+                <button class="tool-btn" data-clue="emotion">1️⃣ Pemikiran Kritis (B.1)</button>
+                <button class="tool-btn" data-clue="source">2️⃣ Periksa Sumber (B.2)</button>
+                <button class="tool-btn" data-clue="image">4️⃣ Cek Gambar (B.4)</button>
+                <button class="tool-btn" data-clue="crosscheck">3️⃣5️⃣ Recheck &amp; Logika</button>
+              </div>
+              <div class="clue-log" id="clueLog">
+                <div class="clue-empty">Belum ada alat digunakan.</div>
+              </div>
+              <div class="verdict-box">
+                <h4>⚖️ Putusan:</h4>
+                <div class="verdict-actions">
+                  <button class="btn btn-success" onclick="submitHoaxVerdict('FAKTA')">✅ FAKTA</button>
+                  <button class="btn btn-danger" onclick="submitHoaxVerdict('HOAKS')">🚨 HOAKS</button>
+                </div>
+                <div class="feedback-banner" id="hoaxFeedback" hidden></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Simulasi Penyebaran -->
+        <div class="card card-tint-a">
+          <div class="card-head">
+            <h3>🌊 Simulasi Penyebaran Informasi</h3>
+            <button class="btn btn-outline btn-sm" onclick="resetViralSim()">Reset</button>
+          </div>
+          <div class="viral-layout">
+            <div class="viral-control-card">
+              <div class="chat-bubble-alert">
+                <strong>Pesan Forward:</strong>
+                <p>"BREAKING: Besok internet mati total 3 hari! Sebarkan ke semua grup sekarang!"</p>
+              </div>
+              <div class="viral-action-list">
+                <button class="btn btn-danger" onclick="runViralSim('forward')">📤 Langsung Forward ke 4 Grup</button>
+                <button class="btn btn-warning" onclick="runViralSim('doubt')">🤔 Forward: "Belum tahu bener/nggak"</button>
+                <button class="btn btn-success" onclick="runViralSim('verify')">🛑 Cek Sumber Resmi Dulu</button>
+              </div>
+              <div class="viral-stats-grid">
+                <div class="stat-mini">
+                  <span class="stat-num" id="viralInfected">0</span>
+                  <span class="stat-lbl">Terpapar Hoaks</span>
+                </div>
+                <div class="stat-mini">
+                  <span class="stat-num" id="viralProtected">0</span>
+                  <span class="stat-lbl">Terselamatkan</span>
+                </div>
+              </div>
+              <div class="feedback-banner" id="viralFeedback" hidden></div>
+            </div>
+            <div class="viral-canvas-card">
+              <canvas id="viralCanvas" width="600" height="400"></canvas>
+              <div class="canvas-legend">
+                <span><i class="dot dot-neutral"></i> Netral</span>
+                <span><i class="dot dot-hoax"></i> Terpapar</span>
+                <span><i class="dot dot-safe"></i> Aman</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- BAGIAN C: CYBERBULLYING -->
+      <section class="tab-panel" id="tab-bullying">
+        <div class="panel-header panel-hero-c">
+          <div>
+            <span class="pill-tag">Bagian C • hlm. 252–256</span>
+            <h2>🛡️ C. Cyberbullying</h2>
+          </div>
+          <div class="section-cta-bar">
+            <button class="btn btn-outline btn-sm" onclick="openGameMode('C')">🎮 Game C</button>
+            <button class="btn btn-primary btn-sm" onclick="openQuizMode('C')">📝 Kuis C</button>
+          </div>
+        </div>
+
+        <!-- C.1 Perlakuan Cyberbullying & Simulasi Kasus -->
+        <div class="card card-tint-c">
+          <div class="card-head">
+            <h3>🎭 1. Perlakuan Cyberbullying &amp; Simulasi</h3>
+            <span class="hint" id="matchScoreLabel">0 / 6</span>
+          </div>
+          <div class="bullying-grid">
+            <div class="story-card">
+              <div class="card-head">
+                <h4>📱 Simulasi Grup Kelas</h4>
+                <button class="btn btn-outline btn-sm" onclick="resetStory()">Ulangi</button>
+              </div>
+              <div class="meters-row">
+                <div class="meter-item">
+                  <label>💚 Mental Korban: <strong id="mentalVal">60%</strong></label>
+                  <div class="progress-track"><div class="progress-fill bg-green" id="mentalBar" style="width:60%"></div></div>
+                </div>
+                <div class="meter-item">
+                  <label>🔥 Konflik: <strong id="escalationVal">35%</strong></label>
+                  <div class="progress-track"><div class="progress-fill bg-red" id="escalationBar" style="width:35%"></div></div>
+                </div>
+              </div>
+              <div class="story-phone-frame">
+                <div class="phone-header">
+                  <span id="storyAvatar">💬</span>
+                  <strong id="storySpeaker">Grup Kelas 8B</strong>
+                </div>
+                <div class="phone-body" id="storySituation"></div>
+                <div class="phone-choices" id="storyChoices"></div>
+              </div>
+            </div>
+
+            <div class="match-card">
+              <h4>🎯 Cocokkan 6 Bentuk Perlakuan</h4>
+              <p class="muted">Klik kutipan kasus → klik istilah yang tepat.</p>
+              <div class="match-snippets" id="matchSnippets"></div>
+              <div class="match-types" id="matchTypes"></div>
+              <div class="feedback-banner" id="matchFeedback" hidden></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Variasi Baru Bagian C: Bercanda vs Bullying & Ubah Komentar -->
+        <div class="arcade-grid">
+          <div class="card card-tint-b">
+            <div class="card-head">
+              <h3>🤔 Detektor: Bercanda vs Bullying (C.2a)</h3>
+              <span class="hint" id="jvbProg">1 / 3</span>
+            </div>
+            <div class="swipe-stage" id="jvbChatBox" style="min-height:110px;font-size:0.95rem"></div>
+            <div class="swipe-controls">
+              <button class="btn btn-success" onclick="answerJokeVsBully(false)">😄 Candaan Aman</button>
+              <button class="btn btn-danger" onclick="answerJokeVsBully(true)">🚫 Cyberbullying</button>
+            </div>
+            <div class="feedback-banner" id="jvbFeedback" hidden></div>
+          </div>
+
+          <div class="card card-tint-c">
+            <div class="card-head">
+              <h3>💬 Ubah Kalimat Kasar Jadi Empati</h3>
+              <button class="btn btn-outline btn-sm" onclick="nextReframeCase()">Kasus Lain</button>
+            </div>
+            <div class="chat-bubble-alert" id="reframeToxicBox"></div>
+            <p class="muted">Pilih tanggapan yang membangun:</p>
+            <div class="phone-choices" id="reframeOptions" style="padding:0"></div>
+            <div class="feedback-banner" id="reframeFeedback" hidden></div>
+          </div>
+        </div>
+
+        <!-- C.2 Tanya-Jawab a - e -->
+        <div class="card">
+          <div class="card-head">
+            <h3>❓ 2. Tanya-Jawab Perundungan Dunia Maya (a–e)</h3>
+            <span class="hint">Klik soal untuk lihat jawaban</span>
+          </div>
+          <div class="qa-accordion" id="cyberbullyingQA"></div>
+        </div>
+
+        <!-- Praktik C.2c & Refleks -->
+        <div class="arcade-grid">
+          <div class="card order-panel">
+            <div class="card-head">
+              <h3>🔢 Urutkan Penanganan Korban (C.2c)</h3>
+              <button class="btn btn-outline btn-sm" onclick="initOrderGame()">Acak</button>
+            </div>
+            <div class="order-list" id="orderList"></div>
+            <button class="btn btn-primary full-width" onclick="checkOrderGame()">✅ Cek Urutan</button>
+            <div class="feedback-banner" id="orderFeedback" hidden></div>
+          </div>
+
+          <div class="card swipe-card-panel">
+            <div class="card-head">
+              <h3>⚡ Sortir Etika Digital</h3>
+              <span class="hint" id="swipeProgress">1 / 8</span>
+            </div>
+            <div class="swipe-stats">
+              <span>Skor: <strong id="swipeScore">0</strong></span>
+              <span>Beruntun: <strong id="swipeStreak">0🔥</strong></span>
+            </div>
+            <div class="swipe-stage" id="swipeStage"></div>
+            <div class="swipe-controls" id="swipeControls">
+              <button class="btn btn-danger" onclick="answerSwipe(false)">⬅️ Bahaya</button>
+              <button class="btn btn-success" onclick="answerSwipe(true)">Aman ➡️</button>
+            </div>
+            <div class="feedback-banner" id="swipeFeedback" hidden></div>
+          </div>
+        </div>
+
+        <!-- Praktik C.2e -->
+        <div class="card card-tint-a">
+          <div class="card-head">
+            <h3>🔐 C.2e: Amankan Informasi Pribadi</h3>
+            <span class="hint">Tutup data sensitif pada profil contoh</span>
+          </div>
+          <div class="footprint-layout">
+            <div class="footprint-list" id="footprintList"></div>
+            <div class="footprint-scanner-card">
+              <div class="safety-gauge">
+                <div class="gauge-number" id="privacyScore">20%</div>
+                <div class="gauge-label" id="privacyStatus">Rentan!</div>
+              </div>
+              <button class="btn btn-primary full-width" onclick="runPrivacyScan()">🔍 Cek Keamanan Profil</button>
+              <div class="scanner-report" id="scannerReport">
+                <p class="muted">Klik tombol di atas untuk melihat hasil cek.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 GAME 2D BERBEDA -->
+      <section class="tab-panel" id="tab-game2d">
+        <div class="panel-header panel-hero-game">
+          <div>
+            <span class="pill-tag">4 Game 2D • HTML5 Canvas</span>
+            <h2>🎮 4 Game 2D Bab 8</h2>
+          </div>
+          <div class="game2d-actions">
+            <button class="btn btn-primary" onclick="startGame2D()">▶️ Mulai</button>
+            <button class="btn btn-outline" id="game2dPauseBtn" onclick="togglePauseGame2D()">⏸️ Jeda</button>
+          </div>
+        </div>
+
+        <div class="mode-selector-bar" id="gameModeBar">
+          <button class="mode-chip active" data-mode="A" onclick="selectGame2DMode('A')">1. Sortir Sosmed</button>
+          <button class="mode-chip" data-mode="B" onclick="selectGame2DMode('B')">2. Cek Fakta Shooter</button>
+          <button class="mode-chip" data-mode="C" onclick="selectGame2DMode('C')">3. Labirin Anti-Bullying</button>
+          <button class="mode-chip" data-mode="ALL" onclick="selectGame2DMode('ALL')">4. Digital Runner</button>
+        </div>
+
+        <div class="game2d-layout">
+          <div class="card game2d-stage-card">
+            <div class="game-hud">
+              <div class="hud-pill">Game: <strong id="g2dModeLabel">Sortir A</strong></div>
+              <div class="hud-pill">Skor: <strong id="g2dScore">0</strong></div>
+              <div class="hud-pill">Rekor: <strong id="g2dBest">0</strong></div>
+              <div class="hud-pill">Nyawa: <strong id="g2dLives">❤️❤️❤️</strong></div>
+            </div>
+
+            <canvas id="game2dCanvas" width="760" height="440"></canvas>
+
+            <div class="touch-controls" id="game2dTouchControls"></div>
+
+            <div class="feedback-banner info" id="game2dLog">
+              Pilih game lalu klik Mulai! Capai skor ≥ 150 untuk membuka lencana Game 2D.
+            </div>
+          </div>
+
+          <div class="card game2d-guide-card">
+            <h3 id="g2dGuideTitle">🕹️ Panduan Game</h3>
+            <p class="muted" id="g2dGuideDesc">Aturan bermain.</p>
+            <div class="game-legend-list" id="g2dLegendList"></div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:0.85rem 0" />
+            <h4>⌨️ Kontrol</h4>
+            <ul id="g2dControlsList" style="padding-left:1.1rem;margin:0.35rem 0;font-size:0.86rem"></ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- KUIS TERKLASIFIKASI & SERTIFIKAT -->
+      <section class="tab-panel" id="tab-quiz">
+        <div class="panel-header panel-hero-quiz">
+          <div>
+            <span class="pill-tag">Kuis A • B • C • Akhir</span>
+            <h2>📝 Kuis &amp; Sertifikat</h2>
+          </div>
+        </div>
+
+        <div class="mode-selector-bar" id="quizModeBar">
+          <button class="mode-chip active" data-qmode="A" onclick="selectQuizMode('A')">Kuis A: Media Sosial</button>
+          <button class="mode-chip" data-qmode="B" onclick="selectQuizMode('B')">Kuis B: Kaji Kritis</button>
+          <button class="mode-chip" data-qmode="C" onclick="selectQuizMode('C')">Kuis C: Cyberbullying</button>
+          <button class="mode-chip" data-qmode="ALL" onclick="selectQuizMode('ALL')">Evaluasi Akhir (15 Soal)</button>
+        </div>
+
+        <div class="quiz-score-strip" id="quizScoreStrip"></div>
+
+        <div class="quiz-layout">
+          <div class="card quiz-card" id="quizContainer"></div>
+
+          <div class="card cert-card">
+            <h3>🎓 Sertifikat Hasil Belajar</h3>
+            <p class="muted">Data Nama, Absen, Kelas, dan nilai kuis otomatis terisi di sertifikat.</p>
+            <div class="form-group">
+              <label for="studentName">Nama Lengkap</label>
+              <input type="text" id="studentName" placeholder="Nama lengkap siswa" />
+            </div>
+            <div class="form-row-2">
+              <div class="form-group">
+                <label for="studentAbsen">No. Absen</label>
+                <input type="text" id="studentAbsen" placeholder="Misal: 12" />
+              </div>
+              <div class="form-group">
+                <label for="studentClass">Kelas</label>
+                <input type="text" id="studentClass" placeholder="Misal: VIII-B" />
+              </div>
+            </div>
+            <button class="btn btn-primary full-width" onclick="generateCertificate()">🖼️ Buat Sertifikat</button>
+            <div id="certPreviewWrap" class="cert-preview-wrap" hidden>
+              <canvas id="certCanvas" width="900" height="600"></canvas>
+              <div class="cert-actions">
+                <button class="btn btn-success" onclick="downloadCertificate()">⬇️ Unduh PNG</button>
+                <button class="btn btn-outline" onclick="window.print()">🖨️ Cetak</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PANEL ADMIN / GURU -->
+      <section class="tab-panel" id="tab-admin">
+        <div class="panel-header panel-hero-admin">
+          <div>
+            <span class="pill-tag">Mode Guru / Pengelola</span>
+            <h2>⚙️ Panel Admin Media</h2>
+          </div>
+          <div class="section-cta-bar">
+            <button class="btn btn-success btn-sm" onclick="exportAdminCSV()">⬇️ Ekspor CSV (Excel)</button>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('home')">↩️ Kembali ke Siswa</button>
+          </div>
+        </div>
+
+        <div class="admin-stats-grid" id="adminStatsGrid"></div>
+
+        <div class="admin-grid">
+          <div class="card">
+            <div class="card-head">
+              <h3>📋 Rekap Nilai &amp; Progres Siswa</h3>
+              <button class="btn btn-danger-outline btn-sm" onclick="clearAdminRoster()">🗑️ Hapus Semua Rekap</button>
+            </div>
+            <div class="admin-filters">
+              <input type="text" id="adminSearch" placeholder="Cari nama atau absen..." oninput="renderAdminTable()" />
+              <select id="adminClassFilter" onchange="renderAdminTable()">
+                <option value="">Semua Kelas</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Absen</th>
+                    <th>Nama</th>
+                    <th>Kelas</th>
+                    <th>Kuis A</th>
+                    <th>Kuis B</th>
+                    <th>Kuis C</th>
+                    <th>Akhir</th>
+                    <th>Game 2D</th>
+                    <th>XP</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="adminTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>🔧 Pengaturan Modul &amp; Akses</h3>
+            <p class="muted">Kunci/buka modul atau atur pengumuman untuk siswa.</p>
+            <div class="admin-toggles" id="adminModuleToggles"></div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:0.85rem 0" />
+            <div class="form-group">
+              <label for="adminAnnouncementInput">Pengumuman Guru di Beranda</label>
+              <input type="text" id="adminAnnouncementInput" placeholder="Contoh: Kerjakan Bagian A & B dulu ya!" />
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="saveAdminSettings()">💾 Simpan Pengumuman</button>
+            <hr style="border:none;border-top:1px solid var(--border);margin:0.85rem 0" />
+            <div class="form-group">
+              <label for="adminNewPin">Ubah PIN Admin (Default: 11223344)</label>
+              <input type="password" id="adminNewPin" placeholder="PIN baru (min. 4 digit)" />
+            </div>
+            <button class="btn btn-outline btn-sm" onclick="changeAdminPin()">🔑 Simpan PIN Baru</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Navigasi Bawah Khusus HP -->
+  <nav class="mobile-bottom-nav" aria-label="Menu Cepat HP">
+    <button onclick="switchTab('home')" data-btab="home" class="active"><span>🏠</span><small>Home</small></button>
+    <button onclick="switchTab('sosmed')" data-btab="sosmed"><span>📱</span><small>Bag. A</small></button>
+    <button onclick="switchTab('hoax')" data-btab="hoax"><span>🔎</span><small>Bag. B</small></button>
+    <button onclick="switchTab('bullying')" data-btab="bullying"><span>🛡️</span><small>Bag. C</small></button>
+    <button onclick="switchTab('game2d')" data-btab="game2d"><span>🎮</span><small>Game</small></button>
+    <button onclick="switchTab('quiz')" data-btab="quiz"><span>📝</span><small>Kuis</small></button>
+  </nav>
+
+  <!-- Gerbang Input Identitas Siswa (Wajib di Awal) -->
+  <div class="modal-backdrop" id="entryGateModal" hidden>
+    <div class="modal-box entry-box">
+      <div class="entry-head">
+        <div class="entry-icon">👋</div>
+        <h3>Selamat Datang!</h3>
+        <p class="muted">Isi data dirimu sebelum mulai belajar Informatika Bab 8.</p>
+      </div>
+      <form onsubmit="submitStudentEntry(event)">
+        <div class="form-group">
+          <label for="gateName">Nama Lengkap</label>
+          <input type="text" id="gateName" required placeholder="Contoh: Bagus Pratama" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="gateAbsen">No. Absen</label>
+            <input type="number" id="gateAbsen" min="1" max="99" required placeholder="12" />
+          </div>
+          <div class="form-group">
+            <label for="gateClass">Kelas</label>
+            <input type="text" id="gateClass" required placeholder="VIII-B" />
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary full-width">🚀 Masuk &amp; Mulai Belajar</button>
+      </form>
+      <div class="entry-footer">
+        <button type="button" class="link-mini" onclick="openAdminFromGate()">⚙️ Masuk sebagai Admin / Guru</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal PIN Admin -->
+  <div class="modal-backdrop" id="adminPinModal" hidden>
+    <div class="modal-box" style="max-width:380px">
+      <div class="modal-head">
+        <h3>🔑 Masuk Panel Admin</h3>
+        <button class="modal-close" onclick="closeAdminPinModal()">✕</button>
+      </div>
+      <p class="muted">Masukkan PIN Admin (PIN bawaan: <strong>11223344</strong>).</p>
+      <form onsubmit="verifyAdminPin(event)">
+        <div class="form-group">
+          <input type="password" id="adminPinInput" required placeholder="Masukkan PIN Admin" />
+        </div>
+        <div class="feedback-banner danger" id="adminPinError" hidden>PIN salah!</div>
+        <button type="submit" class="btn btn-primary full-width" style="margin-top:0.5rem">Buka Panel Admin</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Koleksi Lencana -->
+  <div class="modal-backdrop" id="badgesModal" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>🏅 Koleksi Lencana</h3>
+        <button class="modal-close" onclick="closeBadgesModal()">✕</button>
+      </div>
+      <div class="badges-grid" id="badgesModalGrid"></div>
+    </div>
+  </div>
+
+  <!-- Kanvas Konfeti & Toast -->
+  <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="data.js"></script>
+  <script src="game2d.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
