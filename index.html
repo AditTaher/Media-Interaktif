@@ -130,8 +130,6 @@
           </div>
         </div>
 
-        <div class="teacher-notice" id="teacherNoticeBox" hidden></div>
-
         <h3 class="section-heading">3 Klasifikasi Materi Bab 8</h3>
         <div class="pillar-grid" id="missionGrid"></div>
 
@@ -618,28 +616,13 @@
             <h2>⚙️ Panel Admin Media</h2>
           </div>
           <div class="section-cta-bar">
-            <button class="btn btn-primary btn-sm" onclick="fetchRosterFromServer(true)">🔄 Sinkronkan Server</button>
+            <a class="btn btn-primary btn-sm" id="googleSheetHeaderLink" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener">📊 Buka Google Sheet</a>
             <button class="btn btn-success btn-sm" onclick="exportAdminCSV()">⬇️ Ekspor CSV</button>
             <button class="btn btn-outline btn-sm" onclick="switchTab('home')">↩️ Ke Siswa</button>
           </div>
         </div>
 
         <div class="admin-stats-grid" id="adminStatsGrid"></div>
-
-        <div class="card card-tint-a" style="margin-bottom:1.15rem">
-          <div class="card-head">
-            <h3>☁️ Koneksi Satu Server Pusat (Google Sheets / Node.js)</h3>
-            <span class="mission-badge" id="adminServerStatus">Belum Terhubung</span>
-          </div>
-          <p class="muted">Tempel URL Web App Google Apps Script atau URL Server Node.js agar nilai &amp; kunci materi tersinkron ke semua perangkat.</p>
-          <div class="admin-filters">
-            <input type="url" id="adminServerUrl" placeholder="https://script.google.com/macros/s/.../exec" />
-            <div class="quick-actions" style="margin-top:0">
-              <button class="btn btn-primary btn-sm" onclick="saveAndTestServerUrl()">🔗 Simpan &amp; Tes</button>
-              <button class="btn btn-outline btn-sm" onclick="copyStudentInviteLink()">📋 Salin Link Siswa</button>
-            </div>
-          </div>
-        </div>
 
         <div class="admin-grid">
           <div class="card">
@@ -675,15 +658,10 @@
           </div>
 
           <div class="card">
-            <h3>🔧 Pengaturan Modul &amp; Akses</h3>
-            <p class="muted">Kunci/buka modul atau atur pengumuman untuk siswa.</p>
-            <div class="admin-toggles" id="adminModuleToggles"></div>
-            <hr style="border:none;border-top:1px solid var(--border);margin:0.85rem 0" />
-            <div class="form-group">
-              <label for="adminAnnouncementInput">Pengumuman Guru di Beranda</label>
-              <input type="text" id="adminAnnouncementInput" placeholder="Contoh: Kerjakan Bagian A & B dulu ya!" />
-            </div>
-            <button class="btn btn-primary btn-sm" onclick="saveAdminSettings()">💾 Simpan Pengumuman</button>
+            <h3>📊 Link Google Sheet Rekap</h3>
+            <p class="muted">Buka spreadsheet rekap nilai siswa secara langsung:</p>
+            <a class="btn btn-primary full-width" id="googleSheetDirectLink" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener" style="margin-bottom:0.85rem">📊 Buka Google Sheet Sekarang</a>
+            <p class="muted" id="googleSheetUrlPreview" style="font-size:0.78rem;word-break:break-all"></p>
             <hr style="border:none;border-top:1px solid var(--border);margin:0.85rem 0" />
             <div class="form-group">
               <label for="adminNewPin">Ubah PIN Admin</label>

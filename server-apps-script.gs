@@ -1,18 +1,3 @@
-// ============================================================================
-// SERVER PUSAT GRATIS MENGGUNAKAN GOOGLE SHEETS + GOOGLE APPS SCRIPT
-// ============================================================================
-// Cara Pasang (3 Menit):
-// 1. Buka Google Sheets baru (sheets.new) -> beri nama sheet: "RekapNilai"
-// 2. Klik menu: Ekstensi (Extensions) -> Apps Script
-// 3. Hapus semua kode bawaan, tempel seluruh kode di bawah ini, lalu Simpan.
-// 4. Klik: Terapkan (Deploy) -> Deployment Baru (New deployment)
-//    - Jenis: Aplikasi Web (Web app)
-//    - Jalankan sebagai (Execute as): Saya (Me)
-//    - Yang memiliki akses (Who has access): Siapa saja (Anyone)
-// 5. Klik Terapkan -> Izinkan akses -> Salin "URL Aplikasi Web" (https://script.google.com/macros/s/.../exec)
-// 6. Tempel URL tersebut ke Panel Admin di media (atau isi di file config.js sebelum push ke GitHub).
-// ============================================================================
-
 const SHEET_ROSTER = "RekapNilai";
 const SHEET_CONFIG = "Pengaturan";
 

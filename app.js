@@ -24,9 +24,7 @@ let state = {
 
 let adminConfig = {
   pin: "11223344",
-  serverUrl: "",
-  announcement: "",
-  locks: { sosmed: false, hoax: false, bullying: false, game2d: false, quiz: false }
+  serverUrl: ""
 };
 
 const AVATARS = ["🤖", "🦊", "🦉", "🧑‍🚀", "🐱"];
@@ -136,21 +134,13 @@ function loadState() {
     const adm = localStorage.getItem(ADMIN_CONFIG_KEY);
     if (adm) {
       const parsedAdm = JSON.parse(adm);
-      adminConfig = {
-        ...adminConfig,
-        ...parsedAdm,
-        locks: { ...adminConfig.locks, ...(parsedAdm.locks || {}) }
-      };
+      adminConfig = { ...adminConfig, ...parsedAdm };
       if (adminConfig.pin === "1234") {
         adminConfig.pin = "11223344";
         localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
       }
     }
-    const urlParamServer = new URLSearchParams(window.location.search).get("server");
-    if (urlParamServer && /^https?:\/\//i.test(urlParamServer)) {
-      adminConfig.serverUrl = urlParamServer.trim();
-      localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
-    } else if (!adminConfig.serverUrl && typeof SERVER_CONFIG !== "undefined" && SERVER_CONFIG.defaultServerUrl) {
+    if (!adminConfig.serverUrl && typeof SERVER_CONFIG !== "undefined" && SERVER_CONFIG.defaultServerUrl) {
       adminConfig.serverUrl = SERVER_CONFIG.defaultServerUrl.trim();
     }
   } catch (e) {}
@@ -292,7 +282,6 @@ function updateHUD() {
     if (chk) chk.textContent = state.badges.includes(b.id) ? "✓" : "";
   });
 
-  applyAdminLocksAndNotice();
   renderMissionGrid();
   renderQuizScoreStrip();
 }
@@ -304,11 +293,6 @@ function closeSidebar() {
 }
 
 function switchTab(tabId) {
-  if (adminConfig.locks && adminConfig.locks[tabId]) {
-    playTone("error");
-    showToast("🔒 Modul ini sedang dikunci oleh Guru / Admin.");
-    return;
-  }
   playTone("click");
   if (tabId !== "game2d" && typeof GAME2D !== "undefined" && GAME2D.running && !GAME2D.paused) {
     togglePauseGame2D();
@@ -329,19 +313,11 @@ function switchTab(tabId) {
 }
 
 function openGameMode(mode) {
-  if (adminConfig.locks && adminConfig.locks.game2d) {
-    showToast("🔒 Game 2D sedang dikunci oleh Guru / Admin.");
-    return;
-  }
   switchTab("game2d");
   selectGame2DMode(mode);
 }
 
 function openQuizMode(mode) {
-  if (adminConfig.locks && adminConfig.locks.quiz) {
-    showToast("🔒 Kuis sedang dikunci oleh Guru / Admin.");
-    return;
-  }
   switchTab("quiz");
   selectQuizMode(mode);
 }
@@ -351,13 +327,12 @@ function renderMissionGrid() {
   grid.innerHTML = APP_DATA.classificationOverview.map(p => {
     const doneCount = p.badgeIds.filter(id => state.badges.includes(id)).length;
     const allDone = doneCount === p.badgeIds.length;
-    const locked = adminConfig.locks && adminConfig.locks[p.tab];
     return `
       <div class="pillar-card" data-pillar="${p.code}">
         <div>
           <div class="mission-top">
             <span class="mission-icon">${p.icon}</span>
-            <span class="mission-badge ${allDone ? "done" : ""}">${locked ? "🔒 Terkunci" : `${doneCount}/${p.badgeIds.length} Lencana`}</span>
+            <span class="mission-badge ${allDone ? "done" : ""}">${doneCount}/${p.badgeIds.length} Lencana</span>
           </div>
           <h3>${p.title}</h3>
           <ul>${p.subtopics.map(st => `<li>${st}</li>`).join("")}</ul>
@@ -1424,12 +1399,15 @@ function scheduleServerPush(entry) {
   }, 1100);
 }
 
-async function fetchRosterFromServer(showNotice = false) {
+function getGoogleSheetUrl() {
+  return (typeof SERVER_CONFIG !== "undefined" && SERVER_CONFIG.googleSheetUrl
+    ? SERVER_CONFIG.googleSheetUrl
+    : "https://docs.google.com/spreadsheets/").trim();
+}
+
+async function fetchRosterFromServer() {
   const url = getServerUrl();
-  if (!url) {
-    if (showNotice) showToast("Isi URL Server Pusat terlebih dahulu.");
-    return;
-  }
+  if (!url) return;
   try {
     const sep = url.includes("?") ? "&" : "?";
     const res = await fetch(`${url}${sep}action=list&t=${Date.now()}`);
@@ -1438,103 +1416,8 @@ async function fetchRosterFromServer(showNotice = false) {
       saveRoster(data.roster);
       renderAdminPanel();
       updateSyncPill("synced", "☁️ Tersinkron");
-      if (showNotice) showToast(`Berhasil menarik ${data.roster.length} data siswa dari server.`);
-    }
-  } catch (e) {
-    if (showNotice) showToast("Gagal mengambil data dari server. Cek URL Web App.");
-  }
-}
-
-async function fetchServerConfig(silent = true) {
-  const url = getServerUrl();
-  if (!url) return;
-  try {
-    const sep = url.includes("?") ? "&" : "?";
-    const res = await fetch(`${url}${sep}action=getConfig&t=${Date.now()}`);
-    const data = await res.json();
-    if (data && data.ok && data.config) {
-      adminConfig.announcement = data.config.announcement || "";
-      adminConfig.locks = { ...adminConfig.locks, ...(data.config.locks || {}) };
-      localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
-      applyAdminLocksAndNotice();
-      renderMissionGrid();
-
-      // Jika siswa sedang membuka tab yang baru dikunci oleh guru, arahkan ke Beranda
-      const activePanel = document.querySelector(".tab-panel.active");
-      if (activePanel) {
-        const curTab = activePanel.id.replace("tab-", "");
-        if (curTab !== "admin" && adminConfig.locks[curTab]) {
-          switchTab("home");
-          showToast("🔒 Modul ini baru saja dikunci oleh Guru.");
-        }
-      }
-      if (!silent) showToast("Pengaturan guru tersinkron dari server.");
     }
   } catch (e) {}
-}
-
-async function saveConfigToServer() {
-  const url = getServerUrl();
-  if (!url) return;
-  try {
-    await postToServer({
-      action: "saveConfig",
-      config: { announcement: adminConfig.announcement, locks: adminConfig.locks }
-    });
-  } catch (e) {}
-}
-
-async function saveAndTestServerUrl() {
-  const input = document.getElementById("adminServerUrl").value.trim();
-  const statusEl = document.getElementById("adminServerStatus");
-  adminConfig.serverUrl = input;
-  localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
-
-  if (!input) {
-    statusEl.textContent = "Mode Lokal";
-    statusEl.className = "mission-badge";
-    updateSyncPill("local", "💾 Lokal");
-    showToast("URL Server dikosongkan (mode lokal).");
-    return;
-  }
-
-  statusEl.textContent = "Menguji...";
-  try {
-    const sep = input.includes("?") ? "&" : "?";
-    const res = await fetch(`${input}${sep}action=ping&t=${Date.now()}`);
-    const data = await res.json();
-    if (data && data.ok) {
-      statusEl.textContent = "✓ Terhubung";
-      statusEl.className = "mission-badge done";
-      updateSyncPill("synced", "☁️ Tersinkron");
-      playTone("success");
-      showToast("Koneksi ke Server Pusat berhasil!");
-      await saveConfigToServer();
-      await fetchRosterFromServer(false);
-    } else {
-      throw new Error("Respon tidak valid");
-    }
-  } catch (e) {
-    statusEl.textContent = "✗ Gagal Terhubung";
-    statusEl.className = "mission-badge";
-    playTone("error");
-    showToast("Gagal terhubung. Pastikan Deploy Web App aksesnya 'Anyone' / 'Siapa saja'.");
-  }
-}
-
-function copyStudentInviteLink() {
-  const url = getServerUrl();
-  if (!url) {
-    showToast("Simpan & tes URL Server terlebih dahulu.");
-    return;
-  }
-  const base = `${window.location.origin}${window.location.pathname}`;
-  const full = `${base}?server=${encodeURIComponent(url)}`;
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(full).then(() => showToast("Link kelas untuk siswa berhasil disalin!"));
-  } else {
-    prompt("Salin link kelas ini untuk dibagikan ke siswa:", full);
-  }
 }
 
 function syncStudentToAdminRoster() {
@@ -1590,7 +1473,7 @@ function verifyAdminPin(e) {
     document.getElementById("entryGateModal").hidden = true;
     switchTab("admin");
     renderAdminPanel();
-    fetchRosterFromServer(false);
+    fetchRosterFromServer();
     playTone("success");
   } else {
     playTone("error");
@@ -1620,33 +1503,13 @@ function renderAdminPanel() {
 
   renderAdminTable();
 
-  const modList = [
-    { key: "sosmed", label: "Bagian A: Media Sosial" },
-    { key: "hoax", label: "Bagian B: Kaji Kritis" },
-    { key: "bullying", label: "Bagian C: Cyberbullying" },
-    { key: "game2d", label: "4 Game 2D" },
-    { key: "quiz", label: "Kuis & Sertifikat" }
-  ];
-  document.getElementById("adminModuleToggles").innerHTML = modList.map(m => {
-    const locked = !!(adminConfig.locks && adminConfig.locks[m.key]);
-    return `
-      <div class="toggle-row">
-        <span>${m.label}</span>
-        <button class="btn btn-sm ${locked ? "btn-danger" : "btn-success"}" onclick="toggleModuleLock('${m.key}')">
-          ${locked ? "🔒 Terkunci" : "🔓 Terbuka"}
-        </button>
-      </div>
-    `;
-  }).join("");
-
-  document.getElementById("adminAnnouncementInput").value = adminConfig.announcement || "";
-  const srvInput = document.getElementById("adminServerUrl");
-  const srvStatus = document.getElementById("adminServerStatus");
-  if (srvInput) srvInput.value = getServerUrl();
-  if (srvStatus) {
-    srvStatus.textContent = getServerUrl() ? "✓ URL Terpasang" : "Belum Terhubung";
-    srvStatus.className = getServerUrl() ? "mission-badge done" : "mission-badge";
-  }
+  const sheetUrl = getGoogleSheetUrl();
+  const hLink = document.getElementById("googleSheetHeaderLink");
+  const dLink = document.getElementById("googleSheetDirectLink");
+  const pTxt = document.getElementById("googleSheetUrlPreview");
+  if (hLink) hLink.href = sheetUrl;
+  if (dLink) dLink.href = sheetUrl;
+  if (pTxt) pTxt.textContent = `Alamat Sheet: ${sheetUrl}`;
 }
 
 function renderAdminTable() {
@@ -1704,24 +1567,6 @@ async function clearAdminRoster() {
   }
 }
 
-function toggleModuleLock(key) {
-  adminConfig.locks[key] = !adminConfig.locks[key];
-  localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
-  applyAdminLocksAndNotice();
-  renderAdminPanel();
-  saveConfigToServer();
-  playTone("click");
-}
-
-function saveAdminSettings() {
-  adminConfig.announcement = document.getElementById("adminAnnouncementInput").value.trim();
-  localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
-  applyAdminLocksAndNotice();
-  saveConfigToServer();
-  playTone("success");
-  showToast("Pengumuman guru disimpan & disinkronkan.");
-}
-
 function changeAdminPin() {
   const np = document.getElementById("adminNewPin").value.trim();
   if (np.length < 4) {
@@ -1733,23 +1578,6 @@ function changeAdminPin() {
   document.getElementById("adminNewPin").value = "";
   playTone("success");
   showToast("PIN Admin berhasil diperbarui.");
-}
-
-function applyAdminLocksAndNotice() {
-  ["sosmed", "hoax", "bullying", "game2d", "quiz"].forEach(k => {
-    const navEl = document.getElementById(`nav-${k}`);
-    if (navEl) navEl.classList.toggle("locked", !!(adminConfig.locks && adminConfig.locks[k]));
-  });
-
-  const box = document.getElementById("teacherNoticeBox");
-  if (box) {
-    if (adminConfig.announcement) {
-      box.hidden = false;
-      box.textContent = `📢 Pesan Guru: ${adminConfig.announcement}`;
-    } else {
-      box.hidden = true;
-    }
-  }
 }
 
 function exportAdminCSV() {
@@ -1831,13 +1659,6 @@ document.addEventListener("DOMContentLoaded", () => {
   syncStudentIdentityUI();
   updateHUD();
   updateSyncPill(getServerUrl() ? "synced" : "local", getServerUrl() ? "☁️ Tersambung" : "💾 Lokal");
-
-  if (getServerUrl()) {
-    fetchServerConfig(true);
-    setInterval(() => {
-      if (document.visibilityState === "visible") fetchServerConfig(true);
-    }, 15000);
-  }
 
   if (!state.student || !state.student.name) {
     openEntryGate(false);
