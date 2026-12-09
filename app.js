@@ -24,6 +24,7 @@ let state = {
 
 let adminConfig = {
   pin: "11223344",
+  serverUrl: "",
   announcement: "",
   locks: { sosmed: false, hoax: false, bullying: false, game2d: false, quiz: false }
 };
@@ -144,6 +145,13 @@ function loadState() {
         adminConfig.pin = "11223344";
         localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
       }
+    }
+    const urlParamServer = new URLSearchParams(window.location.search).get("server");
+    if (urlParamServer && /^https?:\/\//i.test(urlParamServer)) {
+      adminConfig.serverUrl = urlParamServer.trim();
+      localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
+    } else if (!adminConfig.serverUrl && typeof SERVER_CONFIG !== "undefined" && SERVER_CONFIG.defaultServerUrl) {
+      adminConfig.serverUrl = SERVER_CONFIG.defaultServerUrl.trim();
     }
   } catch (e) {}
 }
@@ -1373,6 +1381,162 @@ function saveRoster(list) {
   } catch (e) {}
 }
 
+let serverSyncTimer = null;
+
+function getServerUrl() {
+  return (adminConfig.serverUrl || (typeof SERVER_CONFIG !== "undefined" ? SERVER_CONFIG.defaultServerUrl : "") || "").trim();
+}
+
+function updateSyncPill(mode, text) {
+  const pill = document.getElementById("syncStatusPill");
+  if (!pill) return;
+  pill.className = `sync-pill ${mode === "synced" ? "synced" : ""}`;
+  pill.textContent = text;
+}
+
+async function postToServer(payload) {
+  const url = getServerUrl();
+  if (!url) return null;
+  const res = await fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify(payload)
+  });
+  return res.json();
+}
+
+function scheduleServerPush(entry) {
+  const url = getServerUrl();
+  if (!url) {
+    updateSyncPill("local", "💾 Lokal");
+    return;
+  }
+  updateSyncPill("pending", "⏳ Mengirim...");
+  if (serverSyncTimer) clearTimeout(serverSyncTimer);
+  serverSyncTimer = setTimeout(async () => {
+    try {
+      const data = await postToServer({ action: "upsert", student: entry });
+      if (data && data.ok) updateSyncPill("synced", "☁️ Tersinkron");
+      else updateSyncPill("local", "⚠️ Gagal Kirim");
+    } catch (e) {
+      updateSyncPill("local", "⚠️ Offline");
+    }
+  }, 1100);
+}
+
+async function fetchRosterFromServer(showNotice = false) {
+  const url = getServerUrl();
+  if (!url) {
+    if (showNotice) showToast("Isi URL Server Pusat terlebih dahulu.");
+    return;
+  }
+  try {
+    const sep = url.includes("?") ? "&" : "?";
+    const res = await fetch(`${url}${sep}action=list&t=${Date.now()}`);
+    const data = await res.json();
+    if (data && data.ok && Array.isArray(data.roster)) {
+      saveRoster(data.roster);
+      renderAdminPanel();
+      updateSyncPill("synced", "☁️ Tersinkron");
+      if (showNotice) showToast(`Berhasil menarik ${data.roster.length} data siswa dari server.`);
+    }
+  } catch (e) {
+    if (showNotice) showToast("Gagal mengambil data dari server. Cek URL Web App.");
+  }
+}
+
+async function fetchServerConfig(silent = true) {
+  const url = getServerUrl();
+  if (!url) return;
+  try {
+    const sep = url.includes("?") ? "&" : "?";
+    const res = await fetch(`${url}${sep}action=getConfig&t=${Date.now()}`);
+    const data = await res.json();
+    if (data && data.ok && data.config) {
+      adminConfig.announcement = data.config.announcement || "";
+      adminConfig.locks = { ...adminConfig.locks, ...(data.config.locks || {}) };
+      localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
+      applyAdminLocksAndNotice();
+      renderMissionGrid();
+
+      // Jika siswa sedang membuka tab yang baru dikunci oleh guru, arahkan ke Beranda
+      const activePanel = document.querySelector(".tab-panel.active");
+      if (activePanel) {
+        const curTab = activePanel.id.replace("tab-", "");
+        if (curTab !== "admin" && adminConfig.locks[curTab]) {
+          switchTab("home");
+          showToast("🔒 Modul ini baru saja dikunci oleh Guru.");
+        }
+      }
+      if (!silent) showToast("Pengaturan guru tersinkron dari server.");
+    }
+  } catch (e) {}
+}
+
+async function saveConfigToServer() {
+  const url = getServerUrl();
+  if (!url) return;
+  try {
+    await postToServer({
+      action: "saveConfig",
+      config: { announcement: adminConfig.announcement, locks: adminConfig.locks }
+    });
+  } catch (e) {}
+}
+
+async function saveAndTestServerUrl() {
+  const input = document.getElementById("adminServerUrl").value.trim();
+  const statusEl = document.getElementById("adminServerStatus");
+  adminConfig.serverUrl = input;
+  localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
+
+  if (!input) {
+    statusEl.textContent = "Mode Lokal";
+    statusEl.className = "mission-badge";
+    updateSyncPill("local", "💾 Lokal");
+    showToast("URL Server dikosongkan (mode lokal).");
+    return;
+  }
+
+  statusEl.textContent = "Menguji...";
+  try {
+    const sep = input.includes("?") ? "&" : "?";
+    const res = await fetch(`${input}${sep}action=ping&t=${Date.now()}`);
+    const data = await res.json();
+    if (data && data.ok) {
+      statusEl.textContent = "✓ Terhubung";
+      statusEl.className = "mission-badge done";
+      updateSyncPill("synced", "☁️ Tersinkron");
+      playTone("success");
+      showToast("Koneksi ke Server Pusat berhasil!");
+      await saveConfigToServer();
+      await fetchRosterFromServer(false);
+    } else {
+      throw new Error("Respon tidak valid");
+    }
+  } catch (e) {
+    statusEl.textContent = "✗ Gagal Terhubung";
+    statusEl.className = "mission-badge";
+    playTone("error");
+    showToast("Gagal terhubung. Pastikan Deploy Web App aksesnya 'Anyone' / 'Siapa saja'.");
+  }
+}
+
+function copyStudentInviteLink() {
+  const url = getServerUrl();
+  if (!url) {
+    showToast("Simpan & tes URL Server terlebih dahulu.");
+    return;
+  }
+  const base = `${window.location.origin}${window.location.pathname}`;
+  const full = `${base}?server=${encodeURIComponent(url)}`;
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(full).then(() => showToast("Link kelas untuk siswa berhasil disalin!"));
+  } else {
+    prompt("Salin link kelas ini untuk dibagikan ke siswa:", full);
+  }
+}
+
 function syncStudentToAdminRoster() {
   if (!state.student || !state.student.name) return;
   const roster = getRoster();
@@ -1400,6 +1564,7 @@ function syncStudentToAdminRoster() {
   if (idx >= 0) roster[idx] = entry;
   else roster.push(entry);
   saveRoster(roster);
+  scheduleServerPush(entry);
 }
 
 function openAdminAccess() {
@@ -1425,6 +1590,7 @@ function verifyAdminPin(e) {
     document.getElementById("entryGateModal").hidden = true;
     switchTab("admin");
     renderAdminPanel();
+    fetchRosterFromServer(false);
     playTone("success");
   } else {
     playTone("error");
@@ -1474,6 +1640,13 @@ function renderAdminPanel() {
   }).join("");
 
   document.getElementById("adminAnnouncementInput").value = adminConfig.announcement || "";
+  const srvInput = document.getElementById("adminServerUrl");
+  const srvStatus = document.getElementById("adminServerStatus");
+  if (srvInput) srvInput.value = getServerUrl();
+  if (srvStatus) {
+    srvStatus.textContent = getServerUrl() ? "✓ URL Terpasang" : "Belum Terhubung";
+    srvStatus.className = getServerUrl() ? "mission-badge done" : "mission-badge";
+  }
 }
 
 function renderAdminTable() {
@@ -1510,17 +1683,23 @@ function renderAdminTable() {
   `).join("");
 }
 
-function deleteRosterRow(key) {
+async function deleteRosterRow(key) {
   const roster = getRoster().filter(r => r.key !== key);
   saveRoster(roster);
   renderAdminPanel();
+  if (getServerUrl()) {
+    try { await postToServer({ action: "delete", key }); } catch (e) {}
+  }
   showToast("Data siswa dihapus dari rekap.");
 }
 
-function clearAdminRoster() {
+async function clearAdminRoster() {
   if (confirm("Hapus seluruh rekap data siswa?")) {
     localStorage.removeItem(ADMIN_ROSTER_KEY);
     renderAdminPanel();
+    if (getServerUrl()) {
+      try { await postToServer({ action: "clear" }); } catch (e) {}
+    }
     showToast("Semua rekap siswa telah dihapus.");
   }
 }
@@ -1530,6 +1709,7 @@ function toggleModuleLock(key) {
   localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
   applyAdminLocksAndNotice();
   renderAdminPanel();
+  saveConfigToServer();
   playTone("click");
 }
 
@@ -1537,8 +1717,9 @@ function saveAdminSettings() {
   adminConfig.announcement = document.getElementById("adminAnnouncementInput").value.trim();
   localStorage.setItem(ADMIN_CONFIG_KEY, JSON.stringify(adminConfig));
   applyAdminLocksAndNotice();
+  saveConfigToServer();
   playTone("success");
-  showToast("Pengumuman guru disimpan.");
+  showToast("Pengumuman guru disimpan & disinkronkan.");
 }
 
 function changeAdminPin() {
@@ -1649,6 +1830,14 @@ document.addEventListener("DOMContentLoaded", () => {
   selectQuizMode("A");
   syncStudentIdentityUI();
   updateHUD();
+  updateSyncPill(getServerUrl() ? "synced" : "local", getServerUrl() ? "☁️ Tersambung" : "💾 Lokal");
+
+  if (getServerUrl()) {
+    fetchServerConfig(true);
+    setInterval(() => {
+      if (document.visibilityState === "visible") fetchServerConfig(true);
+    }, 15000);
+  }
 
   if (!state.student || !state.student.name) {
     openEntryGate(false);

@@ -41,6 +41,9 @@
         </div>
         <div class="player-meta">
           <span id="badgeCountText">0/8 Lencana</span>
+          <span class="sync-pill" id="syncStatusPill">💾 Lokal</span>
+        </div>
+        <div style="margin-top:0.35rem;text-align:right">
           <button class="link-mini" onclick="openEntryGate(true)">Ganti Siswa</button>
         </div>
       </div>
@@ -111,7 +114,7 @@
           <div class="hero-copy">
             <span class="pill-tag">Informatika Kelas VIII • Bab 8</span>
             <h2>Dampak Sosial Informatika</h2>
-            <p id="heroGreeting">Pelajari 3 topik inti, mainkan 4 Game 2D, dan kerjakan kuis per bagian.</p>
+            <p id="heroGreeting">Pelajari 3 topik inti, mainkan Game, dan kerjakan kuis</p>
             <div class="hero-actions">
               <button class="btn btn-primary" onclick="switchTab('sosmed')">🚀 Mulai Bagian A</button>
               <button class="btn btn-outline" onclick="switchTab('game2d')">🎮 Game </button>
@@ -134,7 +137,7 @@
 
         <div class="summary-strip">
           <div class="summary-box">
-            <h4>🎮 Akses Cepat Game 2D &amp; Kuis</h4>
+            <h4>🎮 Akses Cepat Game &amp; Kuis</h4>
             <div class="quick-actions" style="margin-bottom:0.65rem">
               <button class="btn btn-outline btn-sm" onclick="openGameMode('A')">1. Sortir Sosmed</button>
               <button class="btn btn-outline btn-sm" onclick="openGameMode('B')">2. Cek Fakta Shooter</button>
@@ -152,7 +155,7 @@
             <h4>👤 Identitas &amp; Admin</h4>
             <p class="muted" id="homeIdentitySummary">Silakan lengkapi Nama, Absen, dan Kelas.</p>
             <div class="quick-actions">
-              <button class="btn btn-outline btn-sm" onclick="openEntryGate(true)">✏️ Ubah Data Siswa</button>
+              <button class="btn btn-outline btn-sm" onclick="openEntryGate(true)">✏️ Ubah Data</button>
               <button class="btn btn-outline btn-sm" onclick="openAdminAccess()">⚙️ Panel Admin</button>
               <button class="btn btn-danger-outline btn-sm" id="resetProgressBtn">🔄 Reset</button>
             </div>
@@ -615,12 +618,28 @@
             <h2>⚙️ Panel Admin Media</h2>
           </div>
           <div class="section-cta-bar">
-            <button class="btn btn-success btn-sm" onclick="exportAdminCSV()">⬇️ Ekspor CSV (Excel)</button>
-            <button class="btn btn-outline btn-sm" onclick="switchTab('home')">↩️ Kembali ke Siswa</button>
+            <button class="btn btn-primary btn-sm" onclick="fetchRosterFromServer(true)">🔄 Sinkronkan Server</button>
+            <button class="btn btn-success btn-sm" onclick="exportAdminCSV()">⬇️ Ekspor CSV</button>
+            <button class="btn btn-outline btn-sm" onclick="switchTab('home')">↩️ Ke Siswa</button>
           </div>
         </div>
 
         <div class="admin-stats-grid" id="adminStatsGrid"></div>
+
+        <div class="card card-tint-a" style="margin-bottom:1.15rem">
+          <div class="card-head">
+            <h3>☁️ Koneksi Satu Server Pusat (Google Sheets / Node.js)</h3>
+            <span class="mission-badge" id="adminServerStatus">Belum Terhubung</span>
+          </div>
+          <p class="muted">Tempel URL Web App Google Apps Script atau URL Server Node.js agar nilai &amp; kunci materi tersinkron ke semua perangkat.</p>
+          <div class="admin-filters">
+            <input type="url" id="adminServerUrl" placeholder="https://script.google.com/macros/s/.../exec" />
+            <div class="quick-actions" style="margin-top:0">
+              <button class="btn btn-primary btn-sm" onclick="saveAndTestServerUrl()">🔗 Simpan &amp; Tes</button>
+              <button class="btn btn-outline btn-sm" onclick="copyStudentInviteLink()">📋 Salin Link Siswa</button>
+            </div>
+          </div>
+        </div>
 
         <div class="admin-grid">
           <div class="card">
@@ -667,7 +686,7 @@
             <button class="btn btn-primary btn-sm" onclick="saveAdminSettings()">💾 Simpan Pengumuman</button>
             <hr style="border:none;border-top:1px solid var(--border);margin:0.85rem 0" />
             <div class="form-group">
-              <label for="adminNewPin">Ubah PIN Admin (Default: 11223344)</label>
+              <label for="adminNewPin">Ubah PIN Admin</label>
               <input type="password" id="adminNewPin" placeholder="PIN baru (min. 4 digit)" />
             </div>
             <button class="btn btn-outline btn-sm" onclick="changeAdminPin()">🔑 Simpan PIN Baru</button>
@@ -725,7 +744,7 @@
         <h3>🔑 Masuk Panel Admin</h3>
         <button class="modal-close" onclick="closeAdminPinModal()">✕</button>
       </div>
-      <p class="muted">Masukkan PIN Admin (PIN bawaan: <strong>11223344</strong>).</p>
+      <p class="muted">Masukkan PIN Admin untuk membuka pengaturan.</p>
       <form onsubmit="verifyAdminPin(event)">
         <div class="form-group">
           <input type="password" id="adminPinInput" required placeholder="Masukkan PIN Admin" />
@@ -751,6 +770,7 @@
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
   <div class="toast-container" id="toastContainer"></div>
 
+  <script src="config.js"></script>
   <script src="data.js"></script>
   <script src="game2d.js"></script>
   <script src="app.js"></script>
