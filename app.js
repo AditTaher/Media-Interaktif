@@ -1359,7 +1359,11 @@ function saveRoster(list) {
 let serverSyncTimer = null;
 
 function getServerUrl() {
-  return (adminConfig.serverUrl || (typeof SERVER_CONFIG !== "undefined" ? SERVER_CONFIG.defaultServerUrl : "") || "").trim();
+  const explicit = (adminConfig.serverUrl || (typeof SERVER_CONFIG !== "undefined" ? SERVER_CONFIG.defaultServerUrl : "") || "").trim();
+  if (explicit) return explicit;
+  const gs = getGoogleSheetUrl();
+  if (gs.includes("script.google.com/macros/s/")) return gs;
+  return "";
 }
 
 function updateSyncPill(mode, text) {
@@ -1403,21 +1407,6 @@ function getGoogleSheetUrl() {
   return (typeof SERVER_CONFIG !== "undefined" && SERVER_CONFIG.googleSheetUrl
     ? SERVER_CONFIG.googleSheetUrl
     : "https://docs.google.com/spreadsheets/").trim();
-}
-
-async function fetchRosterFromServer() {
-  const url = getServerUrl();
-  if (!url) return;
-  try {
-    const sep = url.includes("?") ? "&" : "?";
-    const res = await fetch(`${url}${sep}action=list&t=${Date.now()}`);
-    const data = await res.json();
-    if (data && data.ok && Array.isArray(data.roster)) {
-      saveRoster(data.roster);
-      renderAdminPanel();
-      updateSyncPill("synced", "☁️ Tersinkron");
-    }
-  } catch (e) {}
 }
 
 function syncStudentToAdminRoster() {
@@ -1473,7 +1462,6 @@ function verifyAdminPin(e) {
     document.getElementById("entryGateModal").hidden = true;
     switchTab("admin");
     renderAdminPanel();
-    fetchRosterFromServer();
     playTone("success");
   } else {
     playTone("error");
@@ -1482,89 +1470,11 @@ function verifyAdminPin(e) {
 }
 
 function renderAdminPanel() {
-  const roster = getRoster();
-  const avgAll = roster.filter(r => r.scoreAll !== null);
-  const avgVal = avgAll.length ? Math.round(avgAll.reduce((a, b) => a + b.scoreAll, 0) / avgAll.length) : 0;
-  const passedCount = avgAll.filter(r => r.scoreAll >= 70).length;
-  const avgXP = roster.length ? Math.round(roster.reduce((a, b) => a + (b.xp || 0), 0) / roster.length) : 0;
-
-  document.getElementById("adminStatsGrid").innerHTML = `
-    <div class="stat-mini"><span class="stat-num">${roster.length}</span><span class="stat-lbl">Siswa Terdata</span></div>
-    <div class="stat-mini"><span class="stat-num">${avgVal}</span><span class="stat-lbl">Rata-Rata Akhir</span></div>
-    <div class="stat-mini"><span class="stat-num">${passedCount}</span><span class="stat-lbl">Lulus (≥ 70)</span></div>
-    <div class="stat-mini"><span class="stat-num">${avgXP}</span><span class="stat-lbl">Rata-Rata XP</span></div>
-  `;
-
-  const classes = [...new Set(roster.map(r => r.kelas).filter(Boolean))].sort();
-  const sel = document.getElementById("adminClassFilter");
-  const curVal = sel.value;
-  sel.innerHTML = `<option value="">Semua Kelas</option>` + classes.map(c => `<option value="${c}">${c}</option>`).join("");
-  sel.value = curVal;
-
-  renderAdminTable();
-
   const sheetUrl = getGoogleSheetUrl();
-  const hLink = document.getElementById("googleSheetHeaderLink");
   const dLink = document.getElementById("googleSheetDirectLink");
   const pTxt = document.getElementById("googleSheetUrlPreview");
-  if (hLink) hLink.href = sheetUrl;
   if (dLink) dLink.href = sheetUrl;
   if (pTxt) pTxt.textContent = `Alamat Sheet: ${sheetUrl}`;
-}
-
-function renderAdminTable() {
-  const roster = getRoster();
-  const q = (document.getElementById("adminSearch").value || "").toLowerCase();
-  const cls = document.getElementById("adminClassFilter").value;
-
-  const filtered = roster.filter(r => {
-    const matchQ = !q || r.name.toLowerCase().includes(q) || String(r.absen).includes(q);
-    const matchC = !cls || r.kelas === cls;
-    return matchQ && matchC;
-  });
-
-  const body = document.getElementById("adminTableBody");
-  if (filtered.length === 0) {
-    body.innerHTML = `<tr><td colspan="10" style="text-align:center;color:var(--muted)">Belum ada data siswa yang sesuai.</td></tr>`;
-    return;
-  }
-
-  const fmt = v => (v !== null && v !== undefined) ? v : "-";
-  body.innerHTML = filtered.map(r => `
-    <tr>
-      <td>${r.absen}</td>
-      <td><strong>${r.name}</strong></td>
-      <td>${r.kelas}</td>
-      <td>${fmt(r.scoreA)}</td>
-      <td>${fmt(r.scoreB)}</td>
-      <td>${fmt(r.scoreC)}</td>
-      <td><strong>${fmt(r.scoreAll)}</strong></td>
-      <td>${r.gameBest || 0}</td>
-      <td>${r.xp || 0}</td>
-      <td><button class="btn btn-danger-outline btn-sm" onclick="deleteRosterRow('${r.key}')">Hapus</button></td>
-    </tr>
-  `).join("");
-}
-
-async function deleteRosterRow(key) {
-  const roster = getRoster().filter(r => r.key !== key);
-  saveRoster(roster);
-  renderAdminPanel();
-  if (getServerUrl()) {
-    try { await postToServer({ action: "delete", key }); } catch (e) {}
-  }
-  showToast("Data siswa dihapus dari rekap.");
-}
-
-async function clearAdminRoster() {
-  if (confirm("Hapus seluruh rekap data siswa?")) {
-    localStorage.removeItem(ADMIN_ROSTER_KEY);
-    renderAdminPanel();
-    if (getServerUrl()) {
-      try { await postToServer({ action: "clear" }); } catch (e) {}
-    }
-    showToast("Semua rekap siswa telah dihapus.");
-  }
 }
 
 function changeAdminPin() {
@@ -1578,26 +1488,6 @@ function changeAdminPin() {
   document.getElementById("adminNewPin").value = "";
   playTone("success");
   showToast("PIN Admin berhasil diperbarui.");
-}
-
-function exportAdminCSV() {
-  const roster = getRoster();
-  if (roster.length === 0) {
-    showToast("Belum ada data siswa untuk diekspor.");
-    return;
-  }
-  const headers = ["Absen", "Nama", "Kelas", "Kuis_A", "Kuis_B", "Kuis_C", "Evaluasi_Akhir", "Game_2D_Best", "XP", "Lencana", "Update"];
-  const rows = roster.map(r => [
-    r.absen, `"${r.name}"`, `"${r.kelas}"`,
-    r.scoreA ?? "", r.scoreB ?? "", r.scoreC ?? "", r.scoreAll ?? "",
-    r.gameBest ?? 0, r.xp ?? 0, r.badges ?? 0, r.updatedAt ?? ""
-  ].join(","));
-  const csv = [headers.join(","), ...rows].join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-  const link = document.createElement("a");
-  link.href = URL.createObjectURL(blob);
-  link.download = "Rekap-Nilai-Informatika-Bab8.csv";
-  link.click();
 }
 
 /* ==================== BOOTSTRAP ==================== */
